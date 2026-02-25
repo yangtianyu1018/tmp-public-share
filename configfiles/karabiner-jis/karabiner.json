@@ -1,0 +1,60 @@
+{
+  "profiles": [
+    {
+      "complex_modifications": {
+        "rules": [
+          {
+            "description": "［ JIS ］英数・かな キー を複数入力した際は、commandキーとして扱う（英数は 左⌘、かなは 右⌘）",
+            "manipulators": [
+              {
+                "description": " EISUU → left_command ",
+                "from": {
+                  "key_code": "japanese_eisuu",
+                  "modifiers": { "optional": ["any"] }
+                },
+                "to": [{ "key_code": "left_command" }],
+                "to_if_alone": [{ "key_code": "japanese_eisuu" }],
+                "type": "basic"
+              },
+              {
+                "description": " KANA → right_command ",
+                "from": {
+                  "key_code": "japanese_kana",
+                  "modifiers": { "optional": ["any"] }
+                },
+                "to": [{ "key_code": "right_command" }],
+                "to_if_alone": [{ "key_code": "japanese_kana" }],
+                "type": "basic"
+              }
+            ]
+          }
+        ]
+      },
+      "name": "Default profile",
+      "selected": true,
+      "simple_modifications": [
+        {
+          "from": { "key_code": "left_command" },
+          "to": [{ "key_code": "left_option" }]
+        },
+        {
+          "from": { "key_code": "right_command" },
+          "to": [{ "key_code": "right_option" }]
+        },
+        {
+          "from": { "key_code": "left_option" },
+          "to": [{ "key_code": "left_control" }]
+        },
+        {
+          "from": { "key_code": "right_option" },
+          "to": [{ "key_code": "right_control" }]
+        },
+        {
+          "from": { "key_code": "caps_lock" },
+          "to": [{ "apple_vendor_top_case_key_code": "keyboard_fn" }]
+        }
+      ],
+      "virtual_hid_keyboard": { "keyboard_type_v2": "jis" }
+    }
+  ]
+}

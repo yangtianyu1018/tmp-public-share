@@ -1,0 +1,254 @@
+#!/bin/bash
+
+source "$HOME/.config/sketchybar/colors.sh"
+
+# Plugin directory
+PLUGIN_DIR="$HOME/.config/sketchybar/plugins"
+
+############## BAR - Island Style ##############
+
+bar=(
+  height=32
+  color="$SURFACE_TRANSPARENT"
+  shadow=on
+  position=top
+  sticky=on
+  padding_left=8
+  padding_right=8
+  margin=0
+  corner_radius=12
+  blur_radius=30
+  notch_width=200
+  y_offset=10
+  notch_offset=-10
+)
+sketchybar --bar "${bar[@]}"
+
+############## GLOBAL DEFAULTS ##############
+
+default=(
+  icon.font="Hack Nerd Font:Bold:14.0"
+  icon.color="$ON_SURFACE"
+  icon.padding_left=4
+  icon.padding_right=4
+  label.font="Hack Nerd Font:Bold:12.0"
+  label.color="$ON_SURFACE"
+  label.padding_left=4
+  label.padding_right=4
+  background.color="$TRANSPARENT"
+  background.corner_radius=8
+  background.height=28
+  background.padding_left=2
+  background.padding_right=2
+)
+sketchybar --default "${default[@]}"
+
+############## AEROSPACE EVENT ##############
+
+sketchybar --add event aerospace_workspace_change
+
+############## LEFT ITEMS ##############
+
+# Apple Logo
+sketchybar --add item update left \
+            --set update \
+                  icon="󰑓" \
+                  icon.font="SF Pro:Bold:16.0" \
+                  icon.color="$ON_SURFACE" \
+                  icon.padding_left=8 \
+                  icon.padding_right=8 \
+                  label.drawing=off \
+                  background.color="$SURFACE_CONTAINER" \
+                  background.corner_radius=8 \
+                  background.height=28 \
+                  background.padding_right=4 \
+                  click_script="sketchybar --update --reload"
+
+# Aerospace Workspaces
+AEROSPACE="/etc/profiles/per-user/yangt/bin/aerospace"
+SPACE_ICONS=($($AEROSPACE list-workspaces --all))
+
+for i in "${!SPACE_ICONS[@]}"; do
+  sid="${SPACE_ICONS[$i]}"
+
+  sketchybar --add item space.$sid left \
+              --set space.$sid \
+                    icon="$sid" \
+                    icon.font="Hack Nerd Font:Bold:12.0" \
+                    icon.color="$ON_SURFACE_VARIANT" \
+                    icon.padding_left=8 \
+                    icon.padding_right=8 \
+                    label.drawing=off \
+                    background.color="$TRANSPARENT" \
+                    background.corner_radius=6 \
+                    background.height=24 \
+                    click_script="/etc/profiles/per-user/yangt/bin/aerospace workspace $sid" \
+                    script="$PLUGIN_DIR/aerospace.sh" \
+                    update_freq=0 \
+              --subscribe space.$sid aerospace_workspace_change
+done
+
+# Front App (Window Title)
+sketchybar --add item front_app left \
+            --set front_app \
+                  icon.drawing=off \
+                  label.font="Hack Nerd Font:Bold:12.0" \
+                  label.color="$ON_SURFACE" \
+                  label.padding_left=12 \
+                  script="$PLUGIN_DIR/front_app.sh" \
+            --subscribe front_app front_app_switched
+
+############## RIGHT ITEMS ##############
+
+# # Time
+# sketchybar --add item time right \
+#             --set time \
+#                   icon="󰥔" \
+#                   icon.font="Hack Nerd Font:Bold:14.0" \
+#                   icon.color="$TERTIARY" \
+#                   update_freq=1 \
+#                   script="$PLUGIN_DIR/time.sh"
+
+# # Date
+# sketchybar --add item date right \
+#             --set date \
+#                   icon="󰃭" \
+#                   icon.font="Hack Nerd Font:Bold:14.0" \
+#                   icon.color="$TERTIARY" \
+#                   update_freq=1 \
+#                   script="$PLUGIN_DIR/date.sh"
+
+# DateTime
+# sketchybar --add item datetime right \
+#             --set datetime \
+#                   update_freq=5 \
+#                   script="$PLUGIN_DIR/datetime.sh"
+
+# # Separator
+# sketchybar --add item separator_datetime right \
+#             --set separator_datetime \
+#                   icon=│ \
+#                   icon.color="$ON_SURFACE_VARIANT" \
+#                   icon.padding_left=4 \
+#                   icon.padding_right=4 \
+#                   background.drawing=off
+
+# Battery
+sketchybar --add item battery right \
+            --set battery \
+                  update_freq=1 \
+                  icon=󰁹 \
+                  icon.font="Hack Nerd Font:Bold:16.0" \
+                  icon.color="$SUCCESS" \
+                  label.width=36 \
+                  script="$PLUGIN_DIR/power.sh"
+
+# sketchybar --add item power_icon right \
+#             --set power_icon \
+#                   icon=󰁹 \
+#                   icon.font="Hack Nerd Font:Bold:16.0" \
+#                   icon.color="$SUCCESS" \
+#                   label.drawing=off
+
+# # Separator
+# sketchybar --add item separator_power right \
+#             --set separator_power \
+#                   icon=│ \
+#                   icon.color="$ON_SURFACE_VARIANT" \
+#                   icon.padding_left=4 \
+#                   icon.padding_right=4 \
+#                   background.drawing=off
+
+# # Volume
+# sketchybar --add item volume right \
+#             --set volume \
+#                   icon=󰕾 \
+#                   icon.font="Hack Nerd Font:Bold:14.0" \
+#                   icon.color="$SUCCESS" \
+#                   update_freq=1 \
+#                   script="$PLUGIN_DIR/volume.sh" \
+#             --subscribe volume volume_change
+
+# # Wi-Fi
+# sketchybar --add item wifi right \
+#             --set wifi \
+#                   icon=󰖩 \
+#                   icon.font="Hack Nerd Font:Bold:14.0" \
+#                   icon.color="$PRIMARY" \
+#                   update_freq=1 \
+#                   script="$PLUGIN_DIR/wifi.sh"
+
+# # Separator
+# sketchybar --add item separator_network right \
+#             --set separator_network \
+#                   icon=│ \
+#                   icon.color="$ON_SURFACE_VARIANT" \
+#                   icon.padding_left=4 \
+#                   icon.padding_right=4 \
+#                   background.drawing=off
+
+# Memory
+sketchybar --add item memory right \
+            --set memory \
+                  icon="MEM" \
+                  icon.font="Hack Nerd Font:Bold:11.0" \
+                  icon.color="$ON_SURFACE" \
+                  label.width=36 \
+                  update_freq=1 \
+                  script="$PLUGIN_DIR/memory.sh"
+
+# CPU
+sketchybar --add item cpu right \
+            --set cpu \
+                  icon="CPU" \
+                  icon.font="Hack Nerd Font:Bold:11.0" \
+                  icon.color="$ON_SURFACE" \
+                  label.width=60 \
+                  update_freq=1 \
+                  script="$PLUGIN_DIR/cpu.sh"
+
+############## BRACKETS - Island Groups ##############
+
+# Spaces bracket
+sketchybar --add bracket spaces_bracket '/space\..*/' \
+            --set spaces_bracket \
+                  background.color="$SURFACE_CONTAINER" \
+                  background.corner_radius=10 \
+                  background.height=32
+
+# # System info bracket
+# sketchybar --add bracket system_bracket cpu memory \
+#             --set system_bracket \
+#                   background.color="$SURFACE_CONTAINER" \
+#                   background.corner_radius=10 \
+#                   background.height=32
+
+# # Network bracket
+# sketchybar --add bracket network_bracket wifi volume \
+#             --set network_bracket \
+#                   background.color="$SURFACE_CONTAINER" \
+#                   background.corner_radius=10 \
+#                   background.height=32
+
+# # Power bracket
+# sketchybar --add bracket power_bracket power_icon battery \
+#             --set power_bracket \
+#                   background.color="$SURFACE_CONTAINER" \
+#                   background.corner_radius=10 \
+#                   background.height=32
+
+# # DateTime bracket
+# sketchybar --add bracket datetime_bracket date time \
+#             --set datetime_bracket \
+#                   background.color="$SURFACE_CONTAINER" \
+#                   background.corner_radius=10 \
+#                   background.height=32
+
+############## FINALIZE ##############
+
+# 初期状態を設定 (現在のワークスペースを取得してハイライト)
+AEROSPACE="/etc/profiles/per-user/yangt/bin/aerospace"
+FOCUSED=$("$AEROSPACE" list-workspaces --focused 2>/dev/null || echo "1")
+sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE="$FOCUSED"
+
+sketchybar --update
